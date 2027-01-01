@@ -17,28 +17,58 @@ This repository is the public product site and interactive demo for Owntrix.
 
 ## What's here
 
-| Part             | What it is                                                                                                                                                                                                        |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Product page     | What Owntrix does, the Vault and security model, current status and an FAQ. It works without JavaScript; scripts only add the theme toggle and the phone menu.                                                    |
-| Interactive demo | The main screens (Today, Tasks, Notes, Calendar, Vault and Settings) on sample data, with separate Personal and Work workspaces. It runs entirely in your browser: nothing is sent anywhere and nothing is saved. |
+| Part             | What it is                                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product page     | What Owntrix does, the Vault and security model, current status and an FAQ. It works without JavaScript; scripts only add the theme toggle and phone menu.  |
+| Interactive demo | Every screen of the app on sample data, with separate Personal and Work workspaces. It runs entirely in your browser: nothing is sent and nothing is saved. |
+
+What you can try in the demo:
+
+- **Today:** quick add in plain words ("Call Alex tomorrow 4pm"), the daily briefing, priorities,
+  agenda, calendar and recent notes.
+- **Tasks:** a list grouped by due date, and a board with drag and drop (or a Move menu on each
+  card for the keyboard). The task editor has status, priority, deadline, reminder and repeat.
+  Completing a task or putting it on hold asks for a reason. Filters by status and due period.
+- **Meetings:** details, linked tasks, a searchable transcript, and a transcript review where
+  approving an action creates a linked task. The AI review tab works once AI is turned on.
+- **Notes:** coloured folders, live search and an editor.
+- **Calendar:** a week view and the read-only Google and Outlook connection screen.
+- **Assistant:** the Private Assistant (on this device) and Ask AI (with numbered sources).
+- **Capture and To-do:** Capture spots a password or card number and offers the Vault instead.
+- **Search:** <kbd>Ctrl</kbd>+<kbd>K</kbd> goes to any screen, creates items or finds notes and
+  tasks.
+- **Vault:** private notes, private files and expiring shared secrets, behind a simulated passkey
+  unlock.
+- **Settings:** profile, plan and usage, Security & trust (data and trust, vault guardians,
+  sign-in alerts, sessions, passkeys, export and delete), history, and workspace preferences
+  (colour, time zone, language, typing language, AI on or off).
 
 The demo shows how Owntrix works. It is not the product:
 
 - **No real sign-in.** Owntrix signs you in with a passkey. The demo lets you pick a sample account.
-- **Simulated Vault.** In Owntrix, your passkey unlocks a private key in your browser, and the
-  Vault is encrypted with it. In the demo, unlocking only shows the sample items.
-- **Changes reset.** Tasks and notes you add live in the tab's memory. A reload brings back the
-  sample data; only the chosen sample account is kept, in `sessionStorage`.
+- **Simulated Vault, AI and sync.** In Owntrix, your passkey unlocks a private key in your
+  browser, and the Vault is encrypted with it. In the demo, unlocking only shows the sample items;
+  AI answers and calendar sync are canned.
+- **Changes reset.** What you add lives in the tab's memory. A reload brings back the sample data;
+  only the chosen sample account is kept, in `sessionStorage`.
 
 Every name, note and secret in the demo is fictional.
 
-| Today                                                       | Notes (dark)                                               | Vault, unlocked (dark)                                     |
-| ----------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------- |
-| ![Today screen](docs/screenshots/demo-today-light-1440.png) | ![Notes screen](docs/screenshots/demo-notes-dark-1440.png) | ![Vault screen](docs/screenshots/demo-vault-dark-1440.png) |
+| Today                                                       | Tasks board                                                | Task editor                                                      |
+| ----------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------- |
+| ![Today screen](docs/screenshots/demo-today-light-1440.png) | ![Tasks board](docs/screenshots/demo-board-light-1440.png) | ![Task editor](docs/screenshots/demo-task-dialog-light-1440.png) |
 
-| Sign in                                                      | Today on a phone                                               |
-| ------------------------------------------------------------ | -------------------------------------------------------------- |
-| ![Demo sign-in](docs/screenshots/demo-signin-light-1440.png) | ![Today on a phone](docs/screenshots/demo-today-light-375.png) |
+| Meeting with transcript (dark)                                 | Notes (dark)                                               | Vault, unlocked (dark)                                     |
+| -------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------- |
+| ![Meeting screen](docs/screenshots/demo-meeting-dark-1440.png) | ![Notes screen](docs/screenshots/demo-notes-dark-1440.png) | ![Vault screen](docs/screenshots/demo-vault-dark-1440.png) |
+
+| Capture spots a secret                                          | Sign-in sessions and alerts                                               | Plan and usage (dark)                                    |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------- |
+| ![Capture dialog](docs/screenshots/demo-capture-light-1440.png) | ![Sign-in settings](docs/screenshots/demo-settings-signin-light-1440.png) | ![Plan screen](docs/screenshots/demo-plan-dark-1440.png) |
+
+| Sign in                                                      | Today on a phone                                               | Board on a phone                                               |
+| ------------------------------------------------------------ | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| ![Demo sign-in](docs/screenshots/demo-signin-light-1440.png) | ![Today on a phone](docs/screenshots/demo-today-light-375.png) | ![Board on a phone](docs/screenshots/demo-board-light-375.png) |
 
 ## About Owntrix
 
@@ -50,6 +80,75 @@ passkeys. For recovery there is a recovery key, or any three of five guardians.
 **Status:** private pilot. The product is built and reviewed on fictional accounts and is not yet
 open for sign-up. Its source code is private. This repository holds only the public site and
 demo: no product code, back end or real data.
+
+## Architecture
+
+### The Owntrix product
+
+```mermaid
+flowchart LR
+  subgraph Device["Your device"]
+    B["Browser<br/>Vault encrypted and decrypted here"]
+    L["Ollama on this device<br/>Private Assistant"]
+    W["Windows app<br/>encrypted private notes and files"]
+  end
+
+  subgraph Server["Owntrix server"]
+    APP["Web app<br/>Next.js 16 · React 19<br/>strict CSP · passkeys · sessions"]
+    WK["Worker<br/>reminders · emails · calendar sync<br/>retention · transcription"]
+    DB[("Workspace database<br/>PostgreSQL 18<br/>row-level security")]
+    LED[("Revocation ledger<br/>PostgreSQL, insert-only")]
+    AI["AI server<br/>only for workspaces with AI on"]
+    SP["Speech server<br/>meeting transcripts"]
+  end
+
+  CAL["Google Calendar · Outlook<br/>read-only"]
+  MAIL["Email provider"]
+
+  B -- "HTTPS" --> APP
+  B -. "loopback only" .-> L
+  W -- "encrypted files, device token" --> APP
+  APP --> DB
+  APP --> LED
+  APP -- "ordinary data, never the Vault" --> AI
+  WK --> DB
+  WK --> LED
+  WK --> CAL
+  WK --> MAIL
+  WK --> SP
+```
+
+You reach Owntrix in the browser. One **web app** serves every screen, signs you in with passkeys
+and keeps sessions as opaque cookies, hashed in the database. It talks to the **workspace
+database** only through parameterized SQL and database functions, and row-level security keeps
+each workspace's rows apart, so Personal and Work never mix. The **Vault** is encrypted and
+decrypted in the browser: the server stores only ciphertext and never holds a key. A separate,
+insert-only **revocation ledger** records ended sessions and removed passkeys, so a database
+restore cannot bring them back. A **worker** runs the background jobs: in-app reminders, emails
+(sign-in alerts, for example), read-only Google and Outlook calendar sync, retention and deletion,
+and meeting transcription through a speech server. **AI is off by default.** When a workspace
+turns it on, Ask AI, the briefing summary and meeting suggestions send ordinary notes, tasks and
+meetings (never Vault items) to Owntrix's own AI server. The Private Assistant instead talks from
+the browser to Ollama on your own device. A **Windows app** keeps encrypted private notes and
+backs up private files; the server sees only encrypted data.
+
+### This site
+
+```mermaid
+flowchart LR
+  SRC["index.html · demo/index.html<br/>src/ (TypeScript, CSS)"] --> V["Vite build<br/>CSP meta tag added"]
+  V --> D["dist/<br/>static files"]
+  D --> GA["GitHub Actions<br/>CI, then Deploy"]
+  GA --> P["GitHub Pages"]
+  P --> U["Visitor's browser"]
+  U --> M["Demo state in memory<br/>sample data, nothing sent"]
+```
+
+The site is two static pages, built by Vite and published to GitHub Pages by GitHub Actions.
+There is no server behind it. The demo is a small TypeScript app with no framework: it builds
+sample data in memory, routes with the URL hash, and renders every value through an escaping
+template, so typed text never becomes markup. More detail is in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Getting started
 
@@ -77,37 +176,42 @@ Before the first `pnpm test:e2e`, install the browser once with
 ## Project structure
 
 ```text
-index.html            Product page (static HTML)
-demo/index.html       Demo entry point
-public/               Favicon and the theme script that runs before first paint
-src/landing/          Product page script: theme toggle and phone menu
-src/demo/main.ts      Demo screens, hash routing and events
-src/demo/data.ts      Sample data, dated relative to today
-src/demo/quick-add.ts Reads a task from plain words ("Call Alex tomorrow 4pm")
-src/demo/html.ts      Escaping template helper: typed text never becomes markup
-src/shared/           Theme toggle shared by both pages
-src/styles/           Owntrix design tokens (base.css), product page and demo styles
-tests/unit/           Vitest: parser, escaping and sample data
-tests/e2e/            Playwright: flows, accessibility (axe), CSP and layout
-docs/                 Architecture notes and README screenshots
+index.html             Product page (static HTML)
+demo/index.html        Demo entry point
+public/                Favicon and the theme script that runs before first paint
+src/landing/           Product page script: theme toggle and phone menu
+src/demo/main.ts       Demo events, routing, dialogs and actions
+src/demo/views/        One file per screen: Today, Meetings, Tasks, Notes, Calendar, ...
+src/demo/dialogs.ts    Task editor, Capture, To-do, search (Ctrl+K) and other dialogs
+src/demo/state.ts      The in-memory state, routes and workspace filter
+src/demo/data.ts       Sample data, dated relative to today
+src/demo/quick-add.ts  Reads a task from plain words ("Call Alex tomorrow 4pm")
+src/demo/html.ts       Escaping template helper: typed text never becomes markup
+src/shared/            Theme toggle shared by both pages
+src/styles/            Owntrix design tokens (base.css), product page and demo styles
+tests/unit/            Vitest: parser, escaping and sample data
+tests/e2e/             Playwright: flows, accessibility (axe), CSP and layout
+docs/                  Architecture notes and README screenshots
 ```
-
-More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Quality
 
 Numbers from the latest local run, 1 January 2027:
 
-- **Unit tests:** 21 passed (Vitest)
-- **Browser tests:** 31 passed and 1 skipped (Playwright, desktop 1440 × 900 and Pixel 7). The
+- **Unit tests:** 30 passed (Vitest)
+- **Browser tests:** 45 passed and 1 skipped (Playwright, desktop 1440 × 900 and Pixel 7). The
   skipped one is the phone-menu test, which runs only on the phone project. The tests cover:
-  - every demo screen, checked with axe against WCAG 2.2 AA in light and dark
-  - no sideways scrolling
+  - every flow above, including drag and drop, the reason dialog, Capture to the Vault, search
+    and transcript approval
+  - every screen, tab and main dialog, checked with axe against WCAG 2.2 AA in light and dark
+  - no sideways scrolling, on desktop and phone
   - no console errors or CSP violations
-- **Negative proofs:** each of these protections was removed in turn, and a test failed every time:
+- **Negative proofs:** each of these was removed in turn, and a test failed every time:
   - escaping of typed text
   - the locked-Vault check
   - the separation between workspaces
+  - the reason asked for when a task is completed or put on hold
+  - reopening search straight after a dialog closes
 - **Security:** the built pages carry a strict Content-Security-Policy (`script-src 'self'`, no
   inline scripts or styles, nothing from other origins). The site sets no cookies, has no
   analytics and no runtime dependencies.

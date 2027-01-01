@@ -15,6 +15,13 @@ docs/screenshots/*.png
 !docs/screenshots/landing-dark-1440.png
 !docs/screenshots/demo-signin-light-1440.png
 !docs/screenshots/demo-today-light-1440.png
+!docs/screenshots/demo-board-light-1440.png
+!docs/screenshots/demo-task-dialog-light-1440.png
+!docs/screenshots/demo-meeting-dark-1440.png
 !docs/screenshots/demo-notes-dark-1440.png
 !docs/screenshots/demo-vault-dark-1440.png
+!docs/screenshots/demo-capture-light-1440.png
+!docs/screenshots/demo-settings-signin-light-1440.png
+!docs/screenshots/demo-plan-dark-1440.png
 !docs/screenshots/demo-today-light-375.png
+!docs/screenshots/demo-board-light-375.png

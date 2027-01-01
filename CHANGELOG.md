@@ -13,12 +13,16 @@ All notable changes to this project are documented here. The format follows
 - Product page: what Owntrix does, the Vault and security model, current status and an FAQ. It
   works without JavaScript and comes in light and dark themes.
 - Interactive demo on sample data: sign in as Sam Rivera or Lee Morgan. It has:
-  - Today with a daily briefing
-  - Tasks grouped by due date, with plain-words entry
-  - Notes with folders, search and editing
-  - a week calendar
-  - a simulated Vault unlock
-  - workspace settings
+  - Today with quick add in plain words and a daily briefing
+  - Tasks as a list or a drag-and-drop board, a full task editor, filters, and a reason for
+    Completed or On hold
+  - Meetings with a searchable transcript, transcript review and AI review
+  - Notes with coloured folders, search and editing
+  - a week calendar and the calendar connection screen
+  - the Private Assistant and Ask AI
+  - Capture with secret detection, a To-do list and Ctrl+K search
+  - a simulated Vault with private notes, files and shared secrets
+  - Settings: profile, plan and usage, Security & trust, history and workspace preferences
 - Separate Personal and Work workspaces in the demo.
 - Strict Content-Security-Policy, unit tests, browser tests with axe in both themes, CI and
   GitHub Pages deployment.

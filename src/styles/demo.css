@@ -201,16 +201,6 @@
   background: color-mix(in srgb, var(--ws) 14%, var(--surface));
   font-weight: 600;
 }
-.demo-badge {
-  margin-inline-start: auto;
-  padding: 0.25rem 0.65rem;
-  border: 1px solid var(--warning-line);
-  border-radius: 999px;
-  background: var(--warning-soft);
-  color: var(--warning-text);
-  font-size: 0.82rem;
-  font-weight: 600;
-}
 .menu-btn {
   display: none;
 }
@@ -392,12 +382,10 @@ label {
   accent-color: var(--accent);
   cursor: pointer;
 }
-.task label {
+.task .task-title {
   flex: 1 1 12rem;
-  font-weight: 500;
-  cursor: pointer;
 }
-.task.is-done label {
+.task.is-done .task-title {
   color: var(--text-muted);
   text-decoration: line-through;
 }
@@ -721,12 +709,6 @@ label {
   }
   .auth-pitch {
     margin-top: -0.5rem;
-  }
-  .demo-badge {
-    display: none;
-  }
-  .topbar [data-theme-toggle] {
-    margin-inline-start: auto;
   }
   .agenda li {
     grid-template-columns: 1fr;
