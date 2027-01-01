@@ -305,6 +305,14 @@ document.addEventListener("click", (e) => {
       break;
     case "menu":
       state.navOpen = !state.navOpen;
+      // After the re-render below: an opened drawer takes focus, a closed one hands it back to More.
+      queueMicrotask(() =>
+        app
+          .querySelector<HTMLElement>(
+            state.navOpen ? "#sidebar button, #sidebar a" : '.tabbar [data-action="menu"]',
+          )
+          ?.focus(),
+      );
       break;
     case "account":
       state.accountOpen = !state.accountOpen;
@@ -387,6 +395,12 @@ document.addEventListener("click", (e) => {
     case "edit-meeting":
       open({ kind: "meeting", id: Number(id) });
       redraw = false;
+      break;
+    case "close-meeting":
+      state.meeting = null;
+      queueMicrotask(() =>
+        app.querySelector<HTMLElement>(`[data-action="open-meeting"][data-id="${id}"]`)?.focus(),
+      );
       break;
     case "open-meeting":
       state.meeting = Number(id);

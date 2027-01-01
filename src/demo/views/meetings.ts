@@ -1,6 +1,6 @@
 import { type DemoData, type Meeting } from "../data.ts";
 import { whenText } from "../format.ts";
-import { html, type Safe } from "../html.ts";
+import { Safe, html } from "../html.ts";
 import { icon } from "../icons.ts";
 import { inWs, state } from "../state.ts";
 import { emptyState } from "./shell.ts";
@@ -185,7 +185,7 @@ export function meetingsView(data: DemoData): Safe {
       role="tab"
       id="mt-${id}"
       aria-controls="mt-panel"
-      aria-selected="${state.meetingTab === id}"
+      aria-selected="${String(state.meetingTab === id)}"
       tabindex="${state.meetingTab === id ? 0 : -1}"
       data-action="meeting-tab"
       data-id="${id}"
@@ -205,7 +205,7 @@ export function meetingsView(data: DemoData): Safe {
     </div>
     ${
       meetings.length
-        ? html`<div class="meetings-layout">
+        ? html`<div class="meetings-layout" ${m ? new Safe("data-open") : ""}>
             <div class="card notes-list">
               <h2 class="visually-hidden">All meetings</h2>
               <ul class="plain">
@@ -217,7 +217,7 @@ export function meetingsView(data: DemoData): Safe {
                         class="note-item"
                         data-action="open-meeting"
                         data-id="${x.id}"
-                        aria-current="${x.id === state.meeting}"
+                        aria-current="${String(x.id === state.meeting)}"
                       >
                         <strong>${x.title}</strong><small>${whenText(x.start, x.end)}</small>
                         <span class="chip ${x.transcript.length ? "chip-ok" : ""}"
@@ -232,6 +232,14 @@ export function meetingsView(data: DemoData): Safe {
               ${
                 m
                   ? html`<article>
+                      <button
+                        class="meeting-back"
+                        type="button"
+                        data-action="close-meeting"
+                        data-id="${m.id}"
+                      >
+                        ← All meetings
+                      </button>
                       <div class="row between">
                         <h2>${m.title}</h2>
                         <button

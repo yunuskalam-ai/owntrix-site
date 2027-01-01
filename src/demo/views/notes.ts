@@ -23,7 +23,7 @@ export function notesView(data: DemoData): Safe {
         class="folder"
         data-action="folder"
         data-id="${id}"
-        aria-pressed="${state.folder === id}"
+        aria-pressed="${String(state.folder === id)}"
       >
         <span class="dot ${colour ? `fc-${colour}` : "dot-plain"}"></span>${name}
       </button>
@@ -67,7 +67,7 @@ export function notesView(data: DemoData): Safe {
                         class="note-item"
                         data-action="open-note"
                         data-id="${n.id}"
-                        aria-current="${n.id === state.note}"
+                        aria-current="${String(n.id === state.note)}"
                       >
                         <strong>${n.title}</strong><span>${n.body.split("\n")[0]}</span
                         ><small>${fmtShort.format(n.updated)}</small>

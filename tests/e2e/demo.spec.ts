@@ -8,7 +8,7 @@ async function signIn(page: Page, name = "Sam Rivera") {
 }
 
 async function menu(page: Page, isMobile: boolean) {
-  if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+  if (isMobile) await page.getByRole("button", { name: "More" }).click();
 }
 
 async function go(page: Page, hash: string, heading: string) {
@@ -46,6 +46,63 @@ test("sign in, visit every view from the sidebar, sign out, with no errors", asy
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in to the demo" })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("on a phone the tab bar switches views and More opens the drawer", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "The tab bar shows only on narrow screens.");
+  await signIn(page);
+  // A toast on screen must not cover the tab bar.
+  await page.getByRole("textbox", { name: "Add a task" }).fill("Water the plants");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(status(page)).toHaveText("Task added: Water the plants.");
+  const moreOnTop = await page.evaluate(() => {
+    const more = document.querySelector<HTMLElement>('.tabbar [data-action="menu"]')!;
+    const box = more.getBoundingClientRect();
+    return more.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  });
+  expect(moreOnTop).toBe(true);
+  const tabs = page.getByRole("navigation", { name: "Main views" });
+  await tabs.getByRole("link", { name: "Tasks" }).click();
+  await expect(page.getByRole("heading", { name: "Tasks", level: 1 })).toBeVisible();
+  await expect(tabs.getByRole("link", { name: "Tasks" })).toHaveAttribute("aria-current", "page");
+  // Negative: the drawer is closed until More is pressed.
+  await expect(page.getByRole("navigation", { name: "Workspace views" })).toBeHidden();
+  const more = page.getByRole("button", { name: "More" });
+  expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await more.click();
+  await expect(more).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("navigation", { name: "Workspace views" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await expect(more).toBeFocused();
+  await more.click();
+  await page
+    .getByRole("navigation", { name: "Workspace views" })
+    .getByRole("link", { name: "Vault" })
+    .click();
+  await expect(page.getByRole("heading", { name: "Vault", level: 1 })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Workspace views" })).toBeHidden();
+});
+
+test("on a phone an open meeting takes the screen and All meetings goes back", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "Side by side on wide screens.");
+  await signIn(page);
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { name: "Sam's Work" }).click();
+  await go(page, "meetings", "Meetings");
+  const item = page.getByRole("button", { name: /^Weekly team sync/ });
+  await item.click();
+  await expect(item).toBeHidden();
+  await expect(page.getByRole("tablist", { name: "Meeting sections" })).toBeVisible();
+  await page.getByRole("button", { name: "← All meetings" }).click();
+  await expect(item).toBeFocused();
+  await expect(page.getByRole("tablist", { name: "Meeting sections" })).toHaveCount(0);
 });
 
 test("a reload keeps the sign-in but not the changes", async ({ page }) => {

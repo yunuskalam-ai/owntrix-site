@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Phone layout, matching the app: a bottom tab bar with Today, Meetings, Tasks and Notes; More
+  opens the sidebar as a drawer; the workspace bar stays pinned at the top.
+- On small phones, create buttons become equal tiles, task filters sit side by side, the board
+  shows one column at a time and snaps as you swipe, and dialogs open as bottom sheets.
+- An open meeting takes the whole screen on phones, with "All meetings" to go back.
+- Shorter demo notice that fits on one line.
+
+### Fixed
+
+- Boolean ARIA states such as `aria-expanded="false"` were rendered empty.
+
 ## [1.0.0] - 2027-01-01
 
 ### Added

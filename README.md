@@ -199,8 +199,9 @@ docs/                  Architecture notes and README screenshots
 Numbers from the latest local run, 1 January 2027:
 
 - **Unit tests:** 30 passed (Vitest)
-- **Browser tests:** 45 passed and 1 skipped (Playwright, desktop 1440 × 900 and Pixel 7). The
-  skipped one is the phone-menu test, which runs only on the phone project. The tests cover:
+- **Browser tests:** 47 passed and 3 skipped (Playwright, desktop 1440 × 900 and Pixel 7). The
+  skipped ones are the three phone-only tests (menu, tab bar and drawer, full-screen meeting),
+  which run only on the phone project. The tests cover:
   - every flow above, including drag and drop, the reason dialog, Capture to the Vault, search
     and transcript approval
   - every screen, tab and main dialog, checked with axe against WCAG 2.2 AA in light and dark

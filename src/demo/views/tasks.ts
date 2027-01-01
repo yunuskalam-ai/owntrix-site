@@ -88,7 +88,7 @@ export function tasksView(data: DemoData): Safe {
               type="button"
               data-action="layout"
               data-id="list"
-              aria-pressed="${state.layout === "list"}"
+              aria-pressed="${String(state.layout === "list")}"
             >
               List
             </button>
@@ -96,7 +96,7 @@ export function tasksView(data: DemoData): Safe {
               type="button"
               data-action="layout"
               data-id="board"
-              aria-pressed="${state.layout === "board"}"
+              aria-pressed="${String(state.layout === "board")}"
             >
               Board
             </button>

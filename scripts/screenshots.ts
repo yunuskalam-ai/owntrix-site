@@ -85,7 +85,7 @@ for (const theme of ["light", "dark"] as const) {
         await page.reload();
         await page.getByRole("button", { name: "Sign in as Sam Rivera" }).click();
         if (s.ws) {
-          if (label === "375") await page.getByRole("button", { name: "Open menu" }).click();
+          if (label === "375") await page.getByRole("button", { name: "More" }).click();
           await page.getByRole("button", { name: s.ws }).click();
         }
       }

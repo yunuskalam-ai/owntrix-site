@@ -381,7 +381,7 @@ function palette(data: DemoData, query: string, active: number): Safe {
       value="${query}"
     />
     <ul id="palette-list" role="listbox" aria-label="Results" class="plain palette-list">
-      ${items.map((it, i) => html`<li id="pal-${i}" role="option" aria-selected="${i === active}" data-action="palette-run" data-id="${i}"><span class="pal-group">${it.group}</span><span>${it.label}</span></li>`)}
+      ${items.map((it, i) => html`<li id="pal-${i}" role="option" aria-selected="${String(i === active)}" data-action="palette-run" data-id="${i}"><span class="pal-group">${it.group}</span><span>${it.label}</span></li>`)}
     </ul>
     <p class="palette-hint">
       <kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close

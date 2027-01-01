@@ -67,7 +67,7 @@ export function vaultView(data: DemoData): Safe {
                               class="note-item"
                               data-action="open-private-note"
                               data-id="${v.id}"
-                              aria-current="${v.id === state.vaultNote}"
+                              aria-current="${String(v.id === state.vaultNote)}"
                             >
                               <strong>${v.title}</strong><small>${v.detail}</small>
                             </button>
@@ -136,7 +136,7 @@ export function vaultView(data: DemoData): Safe {
                           type="button"
                           data-action="reveal"
                           data-id="${v.id}"
-                          aria-pressed="${state.revealed.has(v.id)}"
+                          aria-pressed="${String(state.revealed.has(v.id))}"
                         >
                           ${state.revealed.has(v.id) ? "Hide" : "Show"}<span
                             class="visually-hidden"

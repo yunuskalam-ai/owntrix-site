@@ -200,7 +200,7 @@ function security(data: DemoData, sub: SecurityTab): Safe {
           class="btn"
           type="button"
           data-action="show-stored"
-          aria-expanded="${state.showStored}"
+          aria-expanded="${String(state.showStored)}"
         >
           Show what the server stores
         </button>

@@ -61,7 +61,7 @@ export function shell(route: Route, data: DemoData, content: Safe): Safe {
                 class="side-link"
                 data-action="workspace"
                 data-id="${w.id}"
-                aria-pressed="${w.id === state.ws}"
+                aria-pressed="${String(w.id === state.ws)}"
               >
                 <span class="dot ws-${w.colour}"></span>${w.name}
               </button>`,
@@ -112,7 +112,7 @@ export function shell(route: Route, data: DemoData, content: Safe): Safe {
             type="button"
             class="account-btn ${inSettings ? "is-current" : ""}"
             data-action="account"
-            aria-expanded="${state.accountOpen}"
+            aria-expanded="${String(state.accountOpen)}"
             ${state.accountOpen ? new Safe('aria-controls="account-menu"') : ""}
           >
             <span class="avatar" aria-hidden="true">${data.account.name[0]}</span>
@@ -122,20 +122,8 @@ export function shell(route: Route, data: DemoData, content: Safe): Safe {
         </div>
       </aside>
       <div class="main-col">
-        <div class="demo-strip">
-          Demo with sample data. Nothing is sent or saved. <a href="../">Product page</a>
-        </div>
+        <div class="demo-strip">Demo: nothing is sent or saved. <a href="../">Product page</a></div>
         <header class="topbar ws-${ws.colour}">
-          <button
-            type="button"
-            class="icon-btn menu-btn"
-            data-action="menu"
-            aria-controls="sidebar"
-            aria-expanded="${state.navOpen}"
-            aria-label="${state.navOpen ? "Close menu" : "Open menu"}"
-          >
-            ${icon("menu")}
-          </button>
           ${inSettings ? html`<span class="topbar-title">Your account</span>` : html`<span class="ws-pill"><span class="dot ws-${ws.colour}"></span>${ws.name}</span>`}
           <span class="topbar-actions">
             <button type="button" class="btn" data-action="todo">To-do</button>
@@ -143,6 +131,25 @@ export function shell(route: Route, data: DemoData, content: Safe): Safe {
           </span>
         </header>
         <main id="content" class="content">${content}</main>
+      </div>
+      ${state.navOpen ? html`<div class="drawer-backdrop" data-action="menu" aria-hidden="true"></div>` : ""}
+      <div class="tabbar">
+        <nav aria-label="Main views">
+          ${(["today", "meetings", "tasks", "notes"] as const).map(
+            (to) =>
+              html`<a href="#/${to}" ${route === to ? new Safe('aria-current="page"') : ""}
+                >${icon(to)}${TITLES[to]}</a
+              >`,
+          )}
+        </nav>
+        <button
+          type="button"
+          data-action="menu"
+          aria-controls="sidebar"
+          aria-expanded="${String(state.navOpen)}"
+        >
+          ${icon("menu")}More
+        </button>
       </div>
     </div>
     <p class="toast" role="status">${state.toast}</p>`;

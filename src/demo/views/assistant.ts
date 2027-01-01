@@ -152,7 +152,7 @@ export function assistantView(data: DemoData): Safe {
       class="mode-card"
       data-action="assistant-mode"
       data-id="${id}"
-      aria-pressed="${state.assistantMode === id}"
+      aria-pressed="${String(state.assistantMode === id)}"
     >
       <strong>${title}</strong><span>${note}</span>
     </button>`;
