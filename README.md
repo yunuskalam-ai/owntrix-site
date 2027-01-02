@@ -1,7 +1,6 @@
 # Owntrix
 
 [![CI](https://github.com/yunuskalam-ai/owntrix-site/actions/workflows/ci.yml/badge.svg)](https://github.com/yunuskalam-ai/owntrix-site/actions/workflows/ci.yml)
-[![Deploy](https://github.com/yunuskalam-ai/owntrix-site/actions/workflows/deploy.yml/badge.svg)](https://github.com/yunuskalam-ai/owntrix-site/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D26-339933.svg)](.nvmrc)
 
@@ -196,12 +195,12 @@ docs/                  Architecture notes and README screenshots
 
 ## Quality
 
-Numbers from the latest local run, 1 January 2027:
+Numbers from the latest local run, 2 January 2027:
 
-- **Unit tests:** 30 passed (Vitest)
-- **Browser tests:** 47 passed and 3 skipped (Playwright, desktop 1440 × 900 and Pixel 7). The
-  skipped ones are the three phone-only tests (menu, tab bar and drawer, full-screen meeting),
-  which run only on the phone project. The tests cover:
+- **Unit tests:** 34 passed (Vitest)
+- **Browser tests:** 54 passed and 4 skipped (Playwright, desktop 1440 × 900 and Pixel 7). The
+  skipped ones are the four phone-only tests (product-page menu, its keyboard and resize
+  behaviour, tab bar and drawer, full-screen meeting), which run only on the phone project. The tests cover:
   - every flow above, including drag and drop, the reason dialog, Capture to the Vault, search
     and transcript approval
   - every screen, tab and main dialog, checked with axe against WCAG 2.2 AA in light and dark
@@ -213,14 +212,19 @@ Numbers from the latest local run, 1 January 2027:
   - the separation between workspaces
   - the reason asked for when a task is completed or put on hold
   - reopening search straight after a dialog closes
+  - the clean start after a change of sample account or Reset
+  - keeping quick-add text when a menu opens
+  - Assistant search in any script
+  - the product-page menu taking focus and closing when the window widens
 - **Security:** the built pages carry a strict Content-Security-Policy (`script-src 'self'`, no
   inline scripts or styles, nothing from other origins). The site sets no cookies, has no
   analytics and no runtime dependencies.
 
 ## Deployment
 
-Every push to `main` runs [CI](.github/workflows/ci.yml) (`pnpm check`, then the browser tests)
-and [Deploy](.github/workflows/deploy.yml), which builds `dist/` and publishes it to GitHub Pages.
+Every push to `main` runs [CI](.github/workflows/ci.yml): `pnpm check`, then the browser tests on
+that build. Only when both pass does its publish job put the same tested `dist/` on GitHub Pages.
+Pull requests run the checks and publish nothing.
 The build uses relative paths, so the same output works at the project path or a custom domain.
 
 One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions.**

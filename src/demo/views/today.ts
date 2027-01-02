@@ -9,11 +9,12 @@ import { taskRow } from "./tasks.ts";
 const sameDay = (a: Date | null, b: Date) =>
   !!a && startOfDay(a).getTime() === startOfDay(b).getTime();
 
-export function quickAdd(): Safe {
+export function quickAdd(draft = ""): Safe {
   return html`<form class="quick-add" data-form="quick-add" aria-label="Quick add a task">
       <label class="visually-hidden" for="quick-add">Add a task</label>
       <input
         id="quick-add"
+        value="${draft}"
         name="task"
         autocomplete="off"
         placeholder="Add a task… try “Call Alex tomorrow 4pm”"
@@ -55,7 +56,7 @@ export function today(data: DemoData): Safe {
         </button>
       </div>
     </div>
-    ${quickAdd()}
+    ${quickAdd(state.quickDraft)}
     <section class="card panel briefing" aria-labelledby="brief-h">
       <div class="row between">
         <h2 id="brief-h">Daily briefing</h2>

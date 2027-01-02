@@ -334,6 +334,80 @@ test("Lee Morgan gets their own workspaces", async ({ page }) => {
   await expect(page.locator(".ws-pill")).toHaveText("Lee's Personal");
 });
 
+// Audit 2 Jan 2027, findings 01 and 05: a new session or Reset starts clean.
+test("switching sample account or resetting leaves no search, toast or query behind", async ({
+  page,
+  isMobile,
+}) => {
+  await signIn(page);
+  await go(page, "notes", "Notes");
+  const search = page.getByRole("searchbox", { name: "Search notes" });
+  await search.fill("budget");
+  await go(page, "assistant", "Private Assistant");
+  const ask = page.getByRole("textbox", { name: "Ask or search" });
+  await ask.fill("Sample budget");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await go(page, "today", "Today");
+  await page.getByRole("textbox", { name: "Add a task" }).fill("Water the plants");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(status(page)).toHaveText("Task added: Water the plants.");
+  // Sign out while the toast still shows, then sign in as the other account in the same tab.
+  await menu(page, isMobile);
+  await page.getByRole("button", { name: /account menu$/ }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Sign in as Lee Morgan" }).click();
+  await expect(page.getByRole("heading", { name: "Today", level: 1 })).toBeVisible();
+  await expect(page.locator(".toast")).toHaveText("");
+  await go(page, "notes", "Notes");
+  await expect(search).toHaveValue("");
+  await expect(page.locator(".notes-list li").first()).toBeVisible();
+  await go(page, "assistant", "Private Assistant");
+  await expect(ask).toHaveValue("");
+
+  // Reset keeps the account but clears the last query.
+  await ask.fill("Sample budget");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await go(page, "settings/workspace", "Settings");
+  await page.getByRole("button", { name: "Reset the demo" }).click();
+  await expect(status(page)).toHaveText("Sample data restored");
+  await go(page, "assistant", "Private Assistant");
+  await expect(ask).toHaveValue("");
+  await expect(page.locator(".ws-pill")).toHaveText("Lee's Personal");
+});
+
+// Audit finding 02: opening a menu redraws the page but keeps what was typed.
+test("quick-add text survives opening the account menu and the drawer", async ({
+  page,
+  isMobile,
+}) => {
+  await signIn(page);
+  const input = page.getByRole("textbox", { name: "Add a task" });
+  await input.fill("Prepare report");
+  await menu(page, isMobile);
+  await page.getByRole("button", { name: /account menu$/ }).click();
+  await page.keyboard.press("Escape");
+  if (isMobile) await page.keyboard.press("Escape");
+  await expect(input).toHaveValue("Prepare report");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(status(page)).toHaveText("Task added: Prepare report.");
+  await expect(input).toHaveValue("");
+});
+
+// Audit finding 04: the Assistant finds what Notes finds, in any script.
+test("the Assistant finds a note by an exact non-Latin title", async ({ page }) => {
+  await signIn(page);
+  await go(page, "notes", "Notes");
+  await page.getByRole("button", { name: "New note" }).first().click();
+  await dialog(page).getByRole("textbox", { name: "Title" }).fill("東京旅行");
+  await dialog(page).getByLabel("Note", { exact: true }).fill("sample");
+  await dialog(page).getByRole("button", { name: "Save note" }).click();
+  await go(page, "assistant", "Private Assistant");
+  await page.getByRole("textbox", { name: "Ask or search" }).fill("東京旅行");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByText("No notes match.")).toHaveCount(0);
+  await expect(page.getByRole("main").getByText("東京旅行").first()).toBeVisible();
+});
+
 test("every demo screen and dialog is accessible in both themes with no side scroll", async ({
   page,
 }) => {

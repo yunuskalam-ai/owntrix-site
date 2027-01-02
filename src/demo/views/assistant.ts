@@ -2,16 +2,15 @@ import { type DemoData } from "../data.ts";
 import { html, type Safe } from "../html.ts";
 import { inWs, state, ws } from "../state.ts";
 
-const words = (q: string) =>
-  q
-    .toLowerCase()
-    .split(/\W+/)
-    .filter((w) => w.length > 2);
+const normal = (s: string) => s.normalize("NFKC").toLowerCase().trim();
 
-function matches(text: string, q: string) {
-  const w = words(q);
-  const t = text.toLowerCase();
-  return w.length > 0 && w.some((x) => t.includes(x));
+/** Audit 04: the whole query first, as Notes does; then any word of two or more letters in any script. */
+export function matches(text: string, q: string) {
+  const t = normal(text);
+  const query = normal(q);
+  if (!query) return false;
+  if (t.includes(query)) return true;
+  return query.split(/[^\p{L}\p{N}\p{M}]+/u).some((w) => [...w].length >= 2 && t.includes(w));
 }
 
 function device(data: DemoData): Safe {

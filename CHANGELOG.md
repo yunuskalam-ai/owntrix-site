@@ -17,6 +17,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Fixes from the independent audit of 2 January 2027:
+  - Signing out, switching sample account or resetting the demo now starts clean: no leftover
+    search text, Assistant query, filters or toast.
+  - Opening the account menu or the drawer no longer clears unsaved quick-add text.
+  - The Assistant finds what Notes finds, including non-Latin titles and two-letter words.
+  - The product page's phone menu moves focus to its first link, and closes when focus leaves it
+    or the window widens past the phone layout.
+  - The site is published only after the checks and browser tests pass on the same build.
 - Boolean ARIA states such as `aria-expanded="false"` were rendered empty.
 
 ## [1.0.0] - 2027-01-01

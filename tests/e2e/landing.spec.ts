@@ -53,6 +53,38 @@ test("the phone menu opens, closes with Escape and returns focus", async ({ page
   await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
 });
 
+// Audit 2 Jan 2027, findings 03 and 07.
+test("the phone menu takes keyboard focus, closes when focus leaves and on widening", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "phone layout only");
+  await page.goto("./");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await page.getByRole("button", { name: "Open menu" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(nav.getByRole("link", { name: "Product" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(nav.getByRole("link", { name: "Features" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Shift+Tab"); // out of the menu, to the logo
+  await expect(nav).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(nav).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(nav).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+});
+
 test("the call to action opens the demo", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("link", { name: "Try the interactive demo" }).click();

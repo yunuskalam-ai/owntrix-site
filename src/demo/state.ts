@@ -70,36 +70,43 @@ export interface State {
   accountOpen: boolean;
   overlay: Overlay | null;
   toast: string;
+  /** Quick-add text not yet added, for the current workspace; kept in memory only. */
+  quickDraft: string;
 }
 
-export const state: State = {
-  data: null,
-  ws: "personal",
-  vaultOpen: false,
-  vaultTab: "notes",
-  vaultNote: null,
-  revealed: new Set(),
-  folder: "all",
-  search: "",
-  note: null,
-  meeting: null,
-  meetingTab: "overview",
-  transcriptQuery: "",
-  aiKept: new Set(),
-  layout: "list",
-  statusFilter: "all",
-  period: "any",
-  assistantMode: "device",
-  assistantQuery: "",
-  assistantAsked: false,
-  historyQuery: "",
-  historyWhen: "any",
-  showStored: false,
-  navOpen: false,
-  accountOpen: false,
-  overlay: null,
-  toast: "",
-};
+/** Everything but the sample data, as a new session starts. Sign-in, sign-out and Reset all use it. */
+export function freshSession(): Omit<State, "data"> {
+  return {
+    ws: "personal",
+    vaultOpen: false,
+    vaultTab: "notes",
+    vaultNote: null,
+    revealed: new Set(),
+    folder: "all",
+    search: "",
+    note: null,
+    meeting: null,
+    meetingTab: "overview",
+    transcriptQuery: "",
+    aiKept: new Set(),
+    layout: "list",
+    statusFilter: "all",
+    period: "any",
+    assistantMode: "device",
+    assistantQuery: "",
+    assistantAsked: false,
+    historyQuery: "",
+    historyWhen: "any",
+    showStored: false,
+    navOpen: false,
+    accountOpen: false,
+    overlay: null,
+    toast: "",
+    quickDraft: "",
+  };
+}
+
+export const state: State = { data: null, ...freshSession() };
 
 let nextId = 100_000;
 export const newId = () => nextId++;

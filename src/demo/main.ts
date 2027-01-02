@@ -21,6 +21,7 @@ import {
   TITLES,
   VAULT_TABS,
   data,
+  freshSession,
   inWs,
   logAction,
   newId,
@@ -183,10 +184,17 @@ function toast(message: string) {
 }
 
 // ---------- actions ----------
+/** Audit 01/05: a session change or Reset starts from clean state, not from what the last one left. */
+function newSession(sample: typeof state.data) {
+  close();
+  window.clearTimeout(toastTimer);
+  Object.assign(state, freshSession(), { data: sample });
+}
+
 function signInAs(id: string | undefined) {
   const account = ACCOUNTS.find((a) => a.id === id);
   if (!account) return;
-  state.data = makeData(account);
+  newSession(makeData(account));
   try {
     sessionStorage.setItem(ACCOUNT_KEY, account.id);
   } catch {
@@ -274,17 +282,7 @@ document.addEventListener("click", (e) => {
       if (!location.hash) location.hash = "#/today";
       break;
     case "sign-out":
-      close();
-      Object.assign(state, {
-        data: null,
-        vaultOpen: false,
-        accountOpen: false,
-        navOpen: false,
-        note: null,
-        meeting: null,
-      });
-      state.revealed.clear();
-      state.aiKept.clear();
+      newSession(null);
       try {
         sessionStorage.removeItem(ACCOUNT_KEY);
       } catch {
@@ -300,6 +298,7 @@ document.addEventListener("click", (e) => {
         folder: "all",
         navOpen: false,
         search: "",
+        quickDraft: "",
       });
       toast(`Switched to ${ws().name}`);
       break;
@@ -582,10 +581,7 @@ document.addEventListener("click", (e) => {
       toast(ws().ai ? "AI turned on for this workspace." : "AI turned off for this workspace.");
       break;
     case "reset":
-      if (d) state.data = makeData(d.account);
-      Object.assign(state, { vaultOpen: false, note: null, meeting: null, vaultNote: null });
-      state.revealed.clear();
-      state.aiKept.clear();
+      if (d) newSession(makeData(d.account));
       toast("Sample data restored");
       break;
     case "toggle-todo": {
@@ -668,6 +664,7 @@ document.addEventListener("input", (e) => {
     state.search = el.value;
     render();
   } else if (el.id === "quick-add") {
+    state.quickDraft = el.value;
     const hint = document.getElementById("quick-hint");
     const parsed = el.value.trim() ? parseTask(el.value) : null;
     if (hint)
@@ -716,6 +713,7 @@ document.addEventListener("submit", (e) => {
         reminder: "Off",
       });
       logAction(`Added the task “${parsed.title}”`);
+      state.quickDraft = "";
       toast(
         parsed.due
           ? `Task added: ${parsed.title}, ${dueText(parsed).toLowerCase()}.`
