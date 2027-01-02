@@ -14,6 +14,12 @@ All notable changes to this project are documented here. The format follows
   shows one column at a time and snaps as you swipe, and dialogs open as bottom sheets.
 - An open meeting takes the whole screen on phones, with "All meetings" to go back.
 - Shorter demo notice that fits on one line.
+- Clearer wording about what the demo keeps: edits reset on reload; the tab remembers the sample
+  account and the browser keeps the theme. A "use sample text only" reminder at sign-in.
+- "Private pilot" next to the main button on the product page.
+- A short quick-add placeholder; the example moved to the hint below it.
+- Canonical URLs, `og:url`, a 1200 × 630 sharing image with alt text and a large-image card.
+- GitHub Actions pinned to commit SHAs.
 
 ### Fixed
 

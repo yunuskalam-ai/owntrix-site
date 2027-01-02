@@ -218,7 +218,10 @@ Numbers from the latest local run, 2 January 2027:
   - the product-page menu taking focus and closing when the window widens
 - **Security:** the built pages carry a strict Content-Security-Policy (`script-src 'self'`, no
   inline scripts or styles, nothing from other origins). The site sets no cookies, has no
-  analytics and no runtime dependencies.
+  analytics and no runtime dependencies. GitHub Actions are pinned to commit SHAs.
+- **Known limit:** GitHub Pages does not let a site set its own response headers, so the policy is
+  a meta tag and there is no `frame-ancestors`, `X-Frame-Options` or `X-Content-Type-Options`
+  header. Moving to a host that allows headers would add them.
 
 ## Deployment
 

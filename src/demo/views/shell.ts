@@ -16,8 +16,9 @@ export function signIn(): Safe {
       <div class="auth-top"><a href="../">← Product page</a>${THEME_BUTTON}</div>
       <h1 tabindex="-1">Sign in to the demo</h1>
       <p class="muted">
-        Choose a sample account. The demo runs in your browser on sample data: nothing is sent or
-        saved.
+        Choose a sample account. The demo runs in your browser on sample data and sends nothing.
+        Your edits reset when you reload; this tab remembers the sample account you chose. Use
+        sample text only.
       </p>
       <p class="auth-label">Sample accounts</p>
       <div class="auth-accounts">
@@ -122,7 +123,9 @@ export function shell(route: Route, data: DemoData, content: Safe): Safe {
         </div>
       </aside>
       <div class="main-col">
-        <div class="demo-strip">Demo: nothing is sent or saved. <a href="../">Product page</a></div>
+        <div class="demo-strip">
+          Demo: sample edits reset on reload. <a href="../">Product page</a>
+        </div>
         <header class="topbar ws-${ws.colour}">
           ${inSettings ? html`<span class="topbar-title">Your account</span>` : html`<span class="ws-pill"><span class="dot ws-${ws.colour}"></span>${ws.name}</span>`}
           <span class="topbar-actions">

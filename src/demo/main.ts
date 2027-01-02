@@ -670,7 +670,7 @@ document.addEventListener("input", (e) => {
     if (hint)
       hint.textContent = parsed?.due
         ? `Due ${dueText(parsed).toLowerCase()}`
-        : "Type a task; add a day or time to set when it is due.";
+        : "Try “Call Alex tomorrow 4pm”: a day or time sets when it is due.";
   } else if (el.id === "cap-text" && state.overlay?.kind === "capture") {
     const hadSecret = secretKinds(state.overlay.text).length > 0;
     state.overlay.text = el.value;

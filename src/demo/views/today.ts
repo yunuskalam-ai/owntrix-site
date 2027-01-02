@@ -17,13 +17,13 @@ export function quickAdd(draft = ""): Safe {
         value="${draft}"
         name="task"
         autocomplete="off"
-        placeholder="Add a task… try “Call Alex tomorrow 4pm”"
+        placeholder="Add a task…"
         aria-describedby="quick-hint"
       />
       <button class="btn btn-primary" type="submit">Add</button>
     </form>
     <p class="hint" id="quick-hint" aria-live="polite">
-      Type a task; add a day or time to set when it is due.
+      Try “Call Alex tomorrow 4pm”: a day or time sets when it is due.
     </p>`;
 }
 
